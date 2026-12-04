@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CodeSage AI - Login</title>
+
+    <style>
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: #f1f4f9;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+        }
+
+        .login-box {
+            width: 350px;
+            background: white;
+            padding: 35px;
+            border-radius: 12px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+        }
+
+        h2 {
+            color: #172554;
+            text-align: center;
+        }
+
+        p {
+            text-align: center;
+            color: #64748b;
+        }
+
+        label {
+            display: block;
+            margin-top: 20px;
+            font-weight: bold;
+        }
+
+        input {
+            width: 100%;
+            padding: 12px;
+            margin-top: 8px;
+            box-sizing: border-box;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+        }
+
+        button {
+            width: 100%;
+            padding: 13px;
+            margin-top: 25px;
+            background: #2563eb;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+
+        button:disabled {
+            opacity: 0.6;
+        }
+
+        #message {
+            color: red;
+            margin-top: 15px;
+            font-size: 14px;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="login-box">
+
+    <h2>CodeSage AI</h2>
+    <p>AI-Powered Code Review Platform</p>
+
+    <form id="loginForm">
+
+        <label>Username</label>
+        <input type="text" id="username"
+               placeholder="Enter username" required>
+
+        <label>Password</label>
+        <input type="password" id="password"
+               placeholder="Enter password" required>
+
+        <button type="submit" id="loginBtn">
+            Login
+        </button>
+
+        <div id="message"></div>
+
+    </form>
+
+</div>
+
+
+<script>
+document.getElementById("loginForm").addEventListener("submit", async function(event) {
+    event.preventDefault();
+
+    const username = document.getElementById("username").value.trim();
+    const password = document.getElementById("password").value;
+    const message = document.getElementById("message");
+    const button = document.getElementById("loginBtn");
+
+    button.disabled = true;
+    button.innerText = "Logging in...";
+    message.innerText = "";
+
+    try {
+        const response = await fetch("/api/auth/token/", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify({
+                username: username,
+                password: password
+            })
+        });
+
+        const data = await response.json();
+
+        if (!response.ok) {
+            throw new Error(JSON.stringify(data));
+        }
+
+        if (!data.access || !data.refresh) {
+            throw new Error("Access or refresh token missing from server response.");
+        }
+
+       localStorage.setItem("access_token", data.access);
+       localStorage.setItem("refresh_token", data.refresh);
+
+       console.log("Access token saved:", !!localStorage.getItem("access_token"));
+       console.log("Refresh token saved:", !!localStorage.getItem("refresh_token")); 
+
+        if (!localStorage.getItem("access_token")) {
+            throw new Error("Unable to save access token.");
+        }
+
+        message.style.color = "green";
+        message.innerText = "Login successful! Redirecting...";
+
+        window.location.href = "/";
+
+    } catch (error) {
+        message.style.color = "red";
+        message.innerText = error.message;
+    } finally {
+        button.disabled = false;
+        button.innerText = "Login";
+    }
+});
+</script>
+
+
+</body>
+</html>

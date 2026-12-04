@@ -1,0 +1,537 @@
+
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>My Profile - CodeSage AI</title>
+
+    <link rel="stylesheet" href="{% static 'css/dashboard.css' %}">
+
+    <style>
+        body {
+            background: #f1f5f9;
+        }
+
+        .profile-container {
+            max-width: 850px;
+            margin: 40px auto;
+            padding: 30px;
+        }
+
+        .profile-card {
+            background: white;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08);
+        }
+
+        .profile-card h2 {
+            color: #1e293b;
+            margin-bottom: 10px;
+        }
+
+        .profile-description {
+            color: #64748b;
+            margin-bottom: 25px;
+        }
+
+        .profile-form {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .profile-form label {
+            display: block;
+            font-weight: 600;
+            color: #334155;
+            margin-bottom: 5px;
+        }
+
+        .profile-form input,
+        .profile-form textarea {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #cbd5e1;
+            border-radius: 7px;
+            font-size: 15px;
+            box-sizing: border-box;
+        }
+
+        .profile-form textarea {
+            min-height: 120px;
+            resize: vertical;
+        }
+
+        .profile-form input:focus,
+        .profile-form textarea:focus {
+            outline: none;
+            border-color: #2563eb;
+        }
+
+        .profile-form input:read-only {
+            background: #f1f5f9;
+            cursor: not-allowed;
+        }
+
+        .profile-image-section {
+            margin-top: 5px;
+        }
+
+        .profile-image-preview {
+            width: 120px;
+            height: 120px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 3px solid #cbd5e1;
+            display: none;
+            margin-top: 15px;
+        }
+
+        .profile-actions {
+            display: flex;
+            gap: 12px;
+            margin-top: 10px;
+            flex-wrap: wrap;
+        }
+
+        .profile-actions button,
+        .back-button {
+            padding: 12px 20px;
+            border: none;
+            border-radius: 7px;
+            cursor: pointer;
+            font-weight: 600;
+            text-decoration: none;
+            font-size: 14px;
+        }
+
+        .save-button {
+            background: #2563eb;
+            color: white;
+        }
+
+        .save-button:hover {
+            background: #1d4ed8;
+        }
+
+        .save-button:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        .back-button {
+            background: #e2e8f0;
+            color: #1e293b;
+        }
+
+        .back-button:hover {
+            background: #cbd5e1;
+        }
+
+        #profileStatus {
+            margin-top: 15px;
+            font-weight: 600;
+            color: #334155;
+        }
+
+        .success-message {
+            color: #15803d !important;
+        }
+
+        .error-message {
+            color: #dc2626 !important;
+        }
+
+        @media (max-width: 600px) {
+            .profile-container {
+                margin: 15px auto;
+                padding: 15px;
+            }
+
+            .profile-card {
+                padding: 20px;
+            }
+
+            .profile-actions {
+                flex-direction: column;
+            }
+
+            .profile-actions button,
+            .back-button {
+                text-align: center;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <main class="main profile-container">
+
+        <div class="profile-card">
+
+            <h2>My Profile</h2>
+
+            <p class="profile-description">
+                View and update your CodeSage AI account information.
+            </p>
+
+            <form id="profileForm" class="profile-form">
+
+                <!-- Username -->
+                <div>
+                    <label for="username">Username</label>
+
+                    <input
+                        type="text"
+                        id="username"
+                        readonly
+                    >
+                </div>
+
+                <!-- Email -->
+                <div>
+                    <label for="email">Email Address</label>
+
+                    <input
+                        type="email"
+                        id="email"
+                        readonly
+                    >
+                </div>
+
+                <!-- Phone -->
+                <div>
+                    <label for="phone">Phone Number</label>
+
+                    <input
+                        type="text"
+                        id="phone"
+                        placeholder="Enter your phone number"
+                        maxlength="15"
+                    >
+                </div>
+
+                <!-- Bio -->
+                <div>
+                    <label for="bio">Bio</label>
+
+                    <textarea
+                        id="bio"
+                        placeholder="Tell us about yourself..."
+                    ></textarea>
+                </div>
+
+                <!-- Profile Image -->
+                <div class="profile-image-section">
+
+                    <label for="profile_image">
+                        Profile Image URL
+                    </label>
+
+                    <input
+                        type="url"
+                        id="profile_image"
+                        placeholder="https://example.com/image.jpg"
+                    >
+
+                    <img
+                        id="profilePreview"
+                        class="profile-image-preview"
+                        alt="Profile preview"
+                    >
+
+                </div>
+
+                <!-- Buttons -->
+                <div class="profile-actions">
+
+                    <button
+                        type="submit"
+                        class="save-button"
+                        id="saveProfileBtn"
+                    >
+                        Save Profile
+                    </button>
+
+                    <a href="/" class="back-button">
+                        Back to Dashboard
+                    </a>
+
+                </div>
+
+            </form>
+
+            <p
+                id="profileStatus"
+                role="status"
+                aria-live="polite"
+            ></p>
+
+        </div>
+
+    </main>
+
+    <script>
+
+        // Authentication
+        const token = localStorage.getItem("access_token");
+
+        if (!token) {
+            window.location.replace("/login/");
+        }
+
+        // HTML Elements
+        const profileForm =
+            document.getElementById("profileForm");
+
+        const profileStatus =
+            document.getElementById("profileStatus");
+
+        const saveProfileBtn =
+            document.getElementById("saveProfileBtn");
+
+        const profilePreview =
+            document.getElementById("profilePreview");
+
+        const profileImageInput =
+            document.getElementById("profile_image");
+
+        const profileAPI = "/api/auth/profile/";
+
+        // Display status messages
+        function showStatus(message, type = "") {
+
+            profileStatus.textContent = message;
+
+            profileStatus.className = type;
+        }
+
+        // Profile image preview
+        function showProfileImage(url) {
+
+            const imageURL = (url || "").trim();
+
+            if (
+                imageURL &&
+                /^https?:\/\//i.test(imageURL)
+            ) {
+
+                profilePreview.style.display = "block";
+
+                profilePreview.src = imageURL;
+
+            } else {
+
+                profilePreview.removeAttribute("src");
+
+                profilePreview.style.display = "none";
+
+            }
+        }
+
+        // Handle invalid image URLs
+        profilePreview.onerror = function () {
+
+            this.removeAttribute("src");
+
+            this.style.display = "none";
+
+            showStatus(
+                "Unable to load image. Please check the image URL.",
+                "error-message"
+            );
+        };
+
+        // Handle successful image loading
+        profilePreview.onload = function () {
+
+            showStatus("");
+        };
+
+        // Load profile information
+        async function loadProfile() {
+
+            showStatus("Loading profile...");
+
+            try {
+
+                const response = await fetch(profileAPI, {
+
+                    method: "GET",
+
+                    headers: {
+                        "Authorization": "Bearer " + token
+                    }
+
+                });
+
+                if (response.status === 401) {
+
+                    localStorage.removeItem("access_token");
+                    localStorage.removeItem("refresh_token");
+
+                    window.location.replace("/login/");
+
+                    return;
+                }
+
+                if (!response.ok) {
+
+                    throw new Error(
+                        "Unable to load profile. Status: " +
+                        response.status
+                    );
+                }
+
+                const data = await response.json();
+
+                document.getElementById("username").value =
+                    data.username || "";
+
+                document.getElementById("email").value =
+                    data.email || "";
+
+                document.getElementById("phone").value =
+                    data.phone || "";
+
+                document.getElementById("bio").value =
+                    data.bio || "";
+
+                profileImageInput.value =
+                    data.profile_image || "";
+
+                showProfileImage(data.profile_image);
+
+                showStatus("");
+
+            } catch (error) {
+
+                showStatus(
+                    error.message,
+                    "error-message"
+                );
+            }
+        }
+
+        // Live image preview
+        profileImageInput.addEventListener(
+            "input",
+            function () {
+
+                showStatus("");
+
+                showProfileImage(this.value);
+
+            }
+        );
+
+        // Save profile information
+        profileForm.addEventListener(
+            "submit",
+            async function (event) {
+
+                event.preventDefault();
+
+                saveProfileBtn.disabled = true;
+
+                saveProfileBtn.textContent = "Saving...";
+
+                showStatus("Saving your profile...");
+
+                const profileData = {
+
+                    phone: document
+                        .getElementById("phone")
+                        .value.trim(),
+
+                    bio: document
+                        .getElementById("bio")
+                        .value.trim(),
+
+                    profile_image: profileImageInput
+                        .value.trim()
+
+                };
+
+                try {
+
+                    const response = await fetch(profileAPI, {
+
+                        method: "PATCH",
+
+                        headers: {
+
+                            "Authorization": "Bearer " + token,
+
+                            "Content-Type": "application/json"
+
+                        },
+
+                        body: JSON.stringify(profileData)
+
+                    });
+
+                    const data = await response.json();
+
+                    if (response.status === 401) {
+
+                        localStorage.removeItem("access_token");
+                        localStorage.removeItem("refresh_token");
+
+                        window.location.replace("/login/");
+
+                        return;
+                    }
+
+                    if (!response.ok) {
+
+                        throw new Error(
+                            data.detail ||
+                            JSON.stringify(data)
+                        );
+                    }
+
+                    showStatus(
+                        "Profile updated successfully!",
+                        "success-message"
+                    );
+
+                    profileImageInput.value =
+                        data.profile_image || "";
+
+                    showProfileImage(data.profile_image);
+
+                } catch (error) {
+
+                    showStatus(
+                        "Error: " + error.message,
+                        "error-message"
+                    );
+
+                } finally {
+
+                    saveProfileBtn.disabled = false;
+
+                    saveProfileBtn.textContent = "Save Profile";
+
+                }
+
+            }
+        );
+
+        // Initialize profile page
+        if (token) {
+            loadProfile();
+        }
+
+    </script>
+
+</body>
+
+</html>

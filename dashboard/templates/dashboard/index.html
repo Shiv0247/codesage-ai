@@ -1,0 +1,496 @@
+
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CodeSage AI Dashboard</title>
+
+    <link rel="stylesheet" href="{% static 'css/dashboard.css' %}">
+
+    <!-- DASHBOARD LOGIN PROTECTION -->
+    <script>
+        const accessToken = localStorage.getItem("access_token");
+
+        if (!accessToken) {
+            window.location.replace("/login/");
+        }
+    </script>
+</head>
+
+<body>
+
+    <!-- SIDEBAR -->
+    <aside class="sidebar">
+        <h2>CodeSage AI</h2>
+        <p>AI Code Intelligence</p>
+        <hr>
+
+        <a href="/" class="active">Dashboard</a>
+        <a href="/profile/">My Profile</a>
+        <a href="/admin/">Admin</a>
+        <a href="/api/reviews/">Code Reviews API</a>
+
+        <div class="sidebar-footer">
+            <p>AI-Powered Code Analysis</p>
+            <small>CodeSage AI v1.0</small>
+        </div>
+    </aside>
+
+    <!-- MAIN DASHBOARD -->
+    <main class="main">
+
+        <!-- DASHBOARD HEADER -->
+        <header class="dashboard-header">
+            <div>
+                <h1>AI Code Review Dashboard</h1>
+                <p>Analyze, secure and improve your source code with AI.</p>
+            </div>
+
+            <div>
+                <span class="status-badge">● System Ready</span>
+
+                <button type="button" id="logoutBtn" class="logout-btn">
+                    Logout
+                </button>
+            </div>
+        </header>
+
+        <!-- PROFILE COMPLETION CARD -->
+        <section class="card profile-completion-card">
+
+            <div class="profile-completion-header">
+
+                <div>
+                    <h2>My Profile</h2>
+
+                    <p class="section-description">
+                        Complete your profile information.
+                    </p>
+                </div>
+
+                <a href="/profile/" class="edit-profile-btn">
+                    Edit Profile
+                </a>
+
+            </div>
+
+            <div class="profile-completion-content">
+
+                <div class="profile-completion-image">
+
+                    <img
+                        id="dashboardProfileImage"
+                        src=""
+                        alt="Profile Image"
+                        hidden
+                    >
+
+                    <div id="dashboardProfilePlaceholder">
+                        CS
+                    </div>
+
+                </div>
+
+                <div class="profile-completion-details">
+
+                    <h3 id="dashboardProfileUsername">
+                        Loading profile...
+                    </h3>
+
+                    <p id="dashboardProfileEmail"></p>
+
+                    <div class="profile-progress-info">
+                        <span>Profile Completion</span>
+
+                        <strong id="profileCompletionPercentage">
+                            0%
+                        </strong>
+                    </div>
+
+                    <div class="profile-completion-track">
+
+                        <div
+                            id="profileCompletionBar"
+                            class="profile-completion-fill"
+                            style="width: 0%;"
+                        ></div>
+
+                    </div>
+
+                    <p id="profileCompletionMessage">
+                        Loading profile completion...
+                    </p>
+
+                </div>
+
+            </div>
+
+        </section>
+
+        <!-- CODE EDITOR -->
+        <section class="editor card">
+
+            <h2>Submit Your Code</h2>
+
+            <p class="section-description">
+                Select a programming language and submit your source code.
+            </p>
+
+            <label for="language">Programming Language</label>
+
+            <select id="language">
+                <option value="python">Python</option>
+                <option value="javascript">JavaScript</option>
+                <option value="java">Java</option>
+            </select>
+
+            <label for="source_code">Source Code</label>
+
+            <textarea
+                id="source_code"
+                placeholder="Paste your source code here..."
+                spellcheck="false"
+            ></textarea>
+
+            <button type="button" id="analyzeBtn">
+                Analyze Code
+            </button>
+
+        </section>
+
+        <!-- CODE REVIEW RESULTS -->
+        <section class="card results-section">
+
+            <h2>Code Review Results</h2>
+
+            <p id="reviewStatus" class="review-status">
+                Your AI code review results will appear here.
+            </p>
+
+            <div id="reviewDashboard" hidden>
+
+                <div class="stats-grid">
+
+                    <div class="stat-card">
+                        <span>Quality Score</span>
+                        <h2 id="qualityScore">0/100</h2>
+
+                        <div class="progress-track">
+                            <div id="qualityProgress" class="progress-fill"></div>
+                        </div>
+                    </div>
+
+                    <div class="stat-card">
+                        <span>Total Findings</span>
+                        <h2 id="totalFindings">0</h2>
+                    </div>
+
+                    <div class="stat-card">
+                        <span>High Severity</span>
+                        <h2 id="highCount">0</h2>
+                    </div>
+
+                    <div class="stat-card">
+                        <span>Medium Severity</span>
+                        <h2 id="mediumCount">0</h2>
+                    </div>
+
+                    <div class="stat-card">
+                        <span>Low Severity</span>
+                        <h2 id="lowCount">0</h2>
+                    </div>
+
+                </div>
+
+                <div class="result-card">
+                    <h3>AI Review Summary</h3>
+                    <p id="aiOverview"></p>
+
+                    <h4>Key Points</h4>
+                    <ul id="keyPoints"></ul>
+                </div>
+
+                <div class="result-card">
+                    <h3>Detected Issues</h3>
+                    <div id="findingsContainer"></div>
+                </div>
+
+                <div class="result-card">
+                    <h3>AI-Generated Code Improvements</h3>
+                    <div id="suggestionsContainer"></div>
+                </div>
+
+            </div>
+
+        </section>
+
+        <!-- CODE COMPLEXITY ANALYSIS -->
+        <section class="card complexity-section">
+
+            <h2>Code Complexity Analysis</h2>
+
+            <p class="section-description">
+                Measure the complexity and structure of your Python code.
+            </p>
+
+            <button type="button" id="complexityBtn">
+                Analyze Complexity
+            </button>
+
+            <p id="complexityStatus" class="review-status">
+                Your complexity analysis will appear here.
+            </p>
+
+            <div id="complexityResults" class="stats-grid" hidden>
+
+                <div class="stat-card">
+                    <span>Total Lines</span>
+                    <h2 id="totalLines">0</h2>
+                </div>
+
+                <div class="stat-card">
+                    <span>Code Lines</span>
+                    <h2 id="codeLines">0</h2>
+                </div>
+
+                <div class="stat-card">
+                    <span>Functions</span>
+                    <h2 id="functionCount">0</h2>
+                </div>
+
+                <div class="stat-card">
+                    <span>Classes</span>
+                    <h2 id="classCount">0</h2>
+                </div>
+
+                <div class="stat-card">
+                    <span>Branches</span>
+                    <h2 id="branchCount">0</h2>
+                </div>
+
+                <div class="stat-card">
+                    <span>Loops</span>
+                    <h2 id="loopCount">0</h2>
+                </div>
+
+                <div class="stat-card">
+                    <span>Estimated Complexity</span>
+                    <h2 id="estimatedComplexity">0</h2>
+                </div>
+
+                <div class="stat-card">
+                    <span>Complexity Rating</span>
+                    <h2 id="complexityRating">-</h2>
+                </div>
+
+            </div>
+
+        </section>
+
+        <!-- DASHBOARD ANALYTICS -->
+        <section class="card analytics-section">
+
+            <h2>Dashboard Analytics</h2>
+
+            <p class="section-description">
+                Overview of your AI code review performance.
+            </p>
+
+            <div class="stats-grid">
+
+                <div class="stat-card">
+                    <span>Total Reviews</span>
+                    <h2 id="analyticsTotalReviews">0</h2>
+                </div>
+
+                <div class="stat-card">
+                    <span>Average Quality Score</span>
+                    <h2 id="analyticsAverageScore">0/100</h2>
+                </div>
+
+                <div class="stat-card">
+                    <span>Completed Reviews</span>
+                    <h2 id="analyticsCompletedReviews">0</h2>
+                </div>
+
+                <div class="stat-card">
+                    <span>Total Findings</span>
+                    <h2 id="analyticsTotalFindings">0</h2>
+                </div>
+
+            </div>
+
+        </section>
+
+        <!-- RECENT ACTIVITY -->
+        <section class="card activity-section">
+
+            <h2>Recent Activity</h2>
+
+            <p class="section-description">
+                Track your latest AI code review activities.
+            </p>
+
+            <div id="recentActivity" class="recent-activity">
+                <p>Loading recent activities...</p>
+            </div>
+
+        </section>
+
+        <!-- QUALITY CHART -->
+        <section class="card chart-section">
+
+            <h2>Code Review Quality Analysis</h2>
+
+            <p class="section-description">
+                Compare quality scores across your recent code reviews.
+            </p>
+
+            <div id="qualityChart" class="quality-chart">
+                <p>Waiting for review data...</p>
+            </div>
+
+        </section>
+
+        <!-- SEVERITY DISTRIBUTION -->
+        <section class="card chart-section">
+
+            <h2>Severity Distribution</h2>
+
+            <p class="section-description">
+                Understand the severity of issues detected in your code reviews.
+            </p>
+
+            <div id="severityChart" class="severity-chart">
+                <p>Waiting for review data...</p>
+            </div>
+
+        </section>
+
+        <!-- CODE REVIEW HISTORY -->
+        <section class="card history-section">
+
+            <h2>Code Review History</h2>
+
+            <p class="section-description">
+                View your previously completed AI code reviews.
+            </p>
+
+            <button type="button" id="refreshHistoryBtn">
+                Refresh History
+            </button>
+
+            <!-- SEARCH AND FILTER -->
+            <div class="history-filters">
+
+                <input
+                    type="text"
+                    id="historySearch"
+                    placeholder="Search review by title..."
+                >
+
+                <select id="languageFilter">
+                    <option value="">All Languages</option>
+                    <option value="python">Python</option>
+                    <option value="java">Java</option>
+                    <option value="javascript">JavaScript</option>
+                    <option value="cpp">C++</option>
+                </select>
+
+                <select id="statusFilter">
+                    <option value="">All Statuses</option>
+                    <option value="completed">Completed</option>
+                    <option value="pending">Pending</option>
+                    <option value="processing">Processing</option>
+                    <option value="failed">Failed</option>
+                    <option value="draft">Draft</option>
+                </select>
+
+                <button type="button" id="clearHistoryFilters">
+                    Clear Filters
+                </button>
+
+            </div>
+
+            <p id="historyStatus" class="review-status">
+                Loading your review history...
+            </p>
+
+            <!-- HISTORY TABLE -->
+            <div class="history-table-container">
+
+                <table class="history-table">
+
+                    <thead>
+                        <tr>
+                            <th>Review ID</th>
+                            <th>Title</th>
+                            <th>Language</th>
+                            <th>Status</th>
+                            <th>Findings</th>
+                            <th>Quality Score</th>
+                            <th>Date</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+
+                    <tbody id="historyTableBody"></tbody>
+
+                </table>
+
+            </div>
+
+        </section>
+
+        <!-- INDIVIDUAL CODE REVIEW DETAILS -->
+        <section
+            class="card detail-section"
+            id="reviewDetailSection"
+            hidden
+        >
+
+            <h2>Code Review Details</h2>
+
+            <p id="detailStatus" class="review-status">
+                Select a review from the history table.
+            </p>
+
+            <div id="reviewDetailContent" hidden>
+
+                <h3 id="detailTitle"></h3>
+
+                <p>
+                    Review ID: <span id="detailId"></span>
+                    | Language: <span id="detailLanguage"></span>
+                    | Status: <span id="detailReviewStatus"></span>
+                </p>
+
+                <h3>Quality Score</h3>
+                <h2 id="detailQualityScore">0/100</h2>
+
+                <h3>AI Overview</h3>
+                <p id="detailOverview"></p>
+
+                <h3>Original Source Code</h3>
+                <pre><code id="detailSourceCode"></code></pre>
+
+                <h3>Review Findings</h3>
+                <div id="detailFindings"></div>
+
+                <h3>Improved Code Suggestions</h3>
+                <div id="detailSuggestions"></div>
+
+            </div>
+
+        </section>
+
+    </main>
+
+    <!-- DASHBOARD JAVASCRIPT -->
+    <script src="{% static 'js/dashboard.js' %}"></script>
+
+</body>
+</html>
